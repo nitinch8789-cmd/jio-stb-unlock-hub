@@ -41,8 +41,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         }
         top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(actionButton("Wallpaper") { chooseWallpaper() })
-        top.addView(actionButton("Customize") { showCustomize() })
+        top.addView(actionButton("Feel & Look") { showCustomize() })
         content.addView(top)
         content.addView(TextView(this).apply {
             text = "Your entertainment, in a clearer view"; textSize = 14f
@@ -169,11 +168,13 @@ class MainActivity : Activity() {
     }
 
     private fun showCustomize() {
-        val options = arrayOf("Glass transparency", "Reset wallpaper")
+        val options = arrayOf("Wallpaper: Choose custom image", "Glass transparency", "Reset wallpaper")
         AlertDialog.Builder(this).setTitle("Customize Jio Glass")
             .setItems(options) { _, which ->
                 if (which == 0) {
-                    val seek = SeekBar(this).apply { max = 85; progress = prefs.getInt("opacity", 66) }
+                    chooseWallpaper()
+                } else if (which == 1) {
+                    val seek = SeekBar(this).apply { max = 90; progress = prefs.getInt("opacity", 66).coerceIn(10, 90) }
                     AlertDialog.Builder(this).setTitle("Glass transparency")
                         .setView(seek).setPositiveButton("Save") { _, _ ->
                             prefs.edit().putInt("opacity", seek.progress.coerceIn(10, 90)).apply()
@@ -183,6 +184,7 @@ class MainActivity : Activity() {
                 } else {
                     prefs.edit().remove("wallpaper").apply()
                     root.setBackgroundColor(Color.rgb(12, 18, 30))
+                    content.background = null
                 }
             }.setNegativeButton("Close", null).show()
     }
