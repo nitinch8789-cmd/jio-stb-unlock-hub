@@ -150,8 +150,8 @@ class MainActivity : Activity() {
     private fun testConnection() = withAdb { adb ->
         val model = adb.shell("getprop ro.product.model")
         val android = adb.shell("getprop ro.build.version.release")
-        check(model.exitCode == 0) { model.output }
-        "कनेक्शन सफल!\nमॉडल: " + model.output.trim() + "\nAndroid: " + android.output.trim()
+        check(model.exitCode == 0) { model.allOutput }
+        "कनेक्शन सफल!\nमॉडल: " + model.allOutput.trim() + "\nAndroid: " + android.allOutput.trim()
     }
 
     private fun chooseApk() {
@@ -189,8 +189,8 @@ class MainActivity : Activity() {
 
     private fun listApps() = withAdb { adb ->
         val response = adb.shell("pm list packages -3")
-        check(response.exitCode == 0) { response.output }
-        response.output.ifBlank { "कोई third-party app नहीं मिली।" }
+        check(response.exitCode == 0) { response.allOutput }
+        response.allOutput.ifBlank { "कोई third-party app नहीं मिली।" }
     }
 
     private fun askUninstall() {
@@ -206,8 +206,8 @@ class MainActivity : Activity() {
                 } else {
                     withAdb { adb ->
                         val response = adb.shell("pm uninstall " + packageName)
-                        check(response.exitCode == 0) { response.output }
-                        response.output.ifBlank { "Uninstall command पूरी हुई।" }
+                        check(response.exitCode == 0) { response.allOutput }
+                        response.allOutput.ifBlank { "Uninstall command पूरी हुई।" }
                     }
                 }
             }.show()
