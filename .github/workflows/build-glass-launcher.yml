@@ -24,7 +24,6 @@ jobs:
         id: sdk
         shell: bash
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           if [ ! -d "$ANDROID_HOME" ]; then
             echo "::error::Android SDK directory not found: $ANDROID_HOME"
             exit 1
@@ -32,7 +31,7 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
           if [ -z "$SDKMANAGER" ]; then
             echo "::error::sdkmanager was not found under $ANDROID_HOME/cmdline-tools"
-            find "$ANDROID_HOME" -maxdepth 4 -type f -name sdkmanager -print || true
+            find "$ANDROID_HOME" -maxdepth 5 -type f -name sdkmanager -print || true
             exit 1
           fi
           echo "sdkmanager=$SDKMANAGER" >> "$GITHUB_OUTPUT"
@@ -40,7 +39,8 @@ jobs:
 
       - name: Accept Android SDK licenses
         shell: bash
-        run: yes | "${{ steps.sdk.outputs.sdkmanager }}" --licenses
+        run: |
+          yes | "${{ steps.sdk.outputs.sdkmanager }}" --licenses || true
 
       - name: Install Android SDK packages
         shell: bash
