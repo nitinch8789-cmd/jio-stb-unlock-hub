@@ -71,6 +71,7 @@ class MainActivity : Activity() {
         column.addView(button("Jio / System Launcher खोजें") { findSystemLauncher() })
         column.addView(button("Jio Launcher की जानकारी निकालें") { inspectJioLauncher() })
         column.addView(button("Jio Launcher APK का बैकअप निकालें") { exportJioLauncherApk() })
+        column.addView(button("Jio Launcher की लाइव सेटिंग जाँचें") { inspectLauncherSettings() })
         column.addView(button("ऐप अनइंस्टॉल करें") { askUninstall() })
 
         result = TextView(this).apply {
@@ -250,6 +251,20 @@ class MainActivity : Activity() {
         val likely = adb.shell("pm list packages | grep -Ei 'jio|home|launcher|tv'")
         "HOME / Launcher activities:\\n" + home.allOutput.trim() +
             "\\n\\nJio / Home / Launcher matching packages:\\n" + likely.allOutput.trim()
+    }
+
+
+    private fun inspectLauncherSettings() = withAdb { adb ->
+        val pkg = "com.iwedia.ui.rjio.launcher.reliance"
+        val home = adb.shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+        val top = adb.shell("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|ResumedActivity' | head -5")
+        val prefs = adb.shell("settings list system | grep -Ei 'wallpaper|theme|launcher|home|color|row' ; settings list global | grep -Ei 'wallpaper|theme|launcher|home|color|row' ; settings list secure | grep -Ei 'wallpaper|theme|launcher|home|color|row'")
+        val pkgInfo = adb.shell("dumpsys package " + pkg + " | grep -Ei 'versionName|versionCode|flags=|userId|enabled=' | head -20")
+        "Jio Launcher live read-only check\\n\\nHOME resolver:\\n" + home.allOutput.trim() +
+            "\\n\\nCurrent foreground activity:\\n" + top.allOutput.trim() +
+            "\\n\\nRelevant Android settings (filtered):\\n" + prefs.allOutput.trim() +
+            "\\n\\nLauncher package:\\n" + pkgInfo.allOutput.trim() +
+            "\\n\\nNote: private launcher app data is not read or modified."
     }
 
     private fun askUninstall() {
