@@ -73,6 +73,7 @@ class MainActivity : Activity() {
         column.addView(button("Jio Launcher APK का बैकअप निकालें") { exportJioLauncherApk() })
         column.addView(button("Jio Launcher की लाइव सेटिंग जाँचें") { inspectLauncherSettings() })
         column.addView(button("Launcher customization components खोजें") { inspectCustomizationComponents() })
+        column.addView(button("Jio Settings टीवी पर खोलें") { openJioSettings() })
         column.addView(button("ऐप अनइंस्टॉल करें") { askUninstall() })
 
         result = TextView(this).apply {
@@ -281,6 +282,17 @@ class MainActivity : Activity() {
             "\\n\\nJio Settings components:\\n" + settingsInfo.allOutput.trim() +
             "\\n\\nTV app launch activities:\\n" + leanback.allOutput.trim() +
             "\\n\\nNo package settings or app data were changed."
+    }
+
+
+    private fun openJioSettings() = withAdb { adb ->
+        val pkg = "com.user.jiosettings"
+        val exists = adb.shell("pm path " + pkg)
+        require(exists.exitCode == 0 && exists.allOutput.contains("package:")) { "Jio Settings package नहीं मिला: " + exists.allOutput }
+        val launch = adb.shell("monkey -p " + pkg + " 1")
+        "Jio Settings launch command:\\n" + launch.allOutput.trim() +
+            "\\n\\nPackage path:\\n" + exists.allOutput.trim() +
+            "\\n\\nयदि TV पर Settings स्क्रीन खुली है, तो रिमोट से मेन्यू देखें। कोई Launcher या Default setting नहीं बदली गई।"
     }
 
     private fun askUninstall() {
