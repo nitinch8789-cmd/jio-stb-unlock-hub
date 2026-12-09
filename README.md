@@ -97,3 +97,8 @@ jio-stb-unlock-hub/
 * **Non-Destructive:** All guides in this hub use user-space `adb` commands (`pm uninstall --user 0`, `settings put`, `am start`) — **do not flash generic custom ROMs**, as that can hard-brick the device or permanently destroy Widevine L1 (4K Netflix/Prime) keys.
 * **Educational Use:** This repository is for educational, interoperability, and hardware recovery research. All trademarks belong to their respective owners.
 * **License:** [MIT License](LICENSE)
+
+
+## 📱 Jio App Installer (Android)
+
+A phone-first Android app is available in [`android-app/`](android-app/README.md). It can test an authorized ADB-over-Wi-Fi connection, select an APK from the phone, install it on the Jio Box, list third-party packages, and uninstall apps. A GitHub Actions workflow is included to build a debug APK artifact. See the app README for prerequisites and limitations.
