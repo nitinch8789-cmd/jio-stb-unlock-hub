@@ -18,6 +18,9 @@ Android companion app for installing APK files on an Android TV / Jio Set-Top Bo
 This app does not enable ADB, bypass Android authorization, unlock the bootloader, or flash firmware. An open port alone does not prove that it is an ADB service. If the Jio Box does not expose ADB over TCP, wireless installation will not work until TCP ADB is enabled by an authorized method.
 
 ## Build
+
+The GitHub Actions workflow uses the Android SDK preinstalled on the hosted Ubuntu runner and installs the required SDK platform/build-tools packages directly.
+
 Open this `android-app` folder in Android Studio, or use Gradle 8.9 and JDK 17:
 
 ```bash
