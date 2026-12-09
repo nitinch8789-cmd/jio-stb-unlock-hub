@@ -68,6 +68,7 @@ class MainActivity : Activity() {
         column.addView(installButton)
         column.addView(button("इंस्टॉल किए गए ऐप देखें") { listApps() })
         column.addView(button("Jio / System Launcher खोजें") { findSystemLauncher() })
+        column.addView(button("Jio Launcher की जानकारी निकालें") { inspectJioLauncher() })
         column.addView(button("ऐप अनइंस्टॉल करें") { askUninstall() })
 
         result = TextView(this).apply {
@@ -192,6 +193,17 @@ class MainActivity : Activity() {
         val response = adb.shell("pm list packages -3")
         check(response.exitCode == 0) { response.allOutput }
         response.allOutput.ifBlank { "कोई third-party app नहीं मिली।" }
+    }
+
+    private fun inspectJioLauncher() = withAdb { adb ->
+        val pkg = "com.iwedia.ui.rjio.launcher.reliance"
+        val path = adb.shell("pm path " + pkg)
+        val details = adb.shell("dumpsys package " + pkg)
+        "Jio Launcher package: " + pkg +
+            "\\nAPK path:\\n" + path.allOutput.trim() +
+            "\\n\\nPackage details:\\n" + details.allOutput.lines()
+                .filter { it.contains("versionName") || it.contains("versionCode") || it.contains("codePath") || it.contains("flags=") || it.contains("firstInstallTime") || it.contains("lastUpdateTime") }
+                .take(20).joinToString("\\n")
     }
 
     private fun findSystemLauncher() = withAdb { adb ->
