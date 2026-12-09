@@ -67,6 +67,7 @@ class MainActivity : Activity() {
         installButton.isEnabled = false
         column.addView(installButton)
         column.addView(button("इंस्टॉल किए गए ऐप देखें") { listApps() })
+        column.addView(button("Jio / System Launcher खोजें") { findSystemLauncher() })
         column.addView(button("ऐप अनइंस्टॉल करें") { askUninstall() })
 
         result = TextView(this).apply {
@@ -191,6 +192,13 @@ class MainActivity : Activity() {
         val response = adb.shell("pm list packages -3")
         check(response.exitCode == 0) { response.allOutput }
         response.allOutput.ifBlank { "कोई third-party app नहीं मिली।" }
+    }
+
+    private fun findSystemLauncher() = withAdb { adb ->
+        val home = adb.shell("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+        val likely = adb.shell("pm list packages | grep -Ei 'jio|home|launcher|tv'")
+        "HOME / Launcher activities:\\n" + home.allOutput.trim() +
+            "\\n\\nJio / Home / Launcher matching packages:\\n" + likely.allOutput.trim()
     }
 
     private fun askUninstall() {
