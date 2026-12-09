@@ -1,4 +1,4 @@
-package in.nitinch8789.jioappinstaller
+package `in`.nitinch8789.jioappinstaller
 
 import android.app.Activity
 import android.app.AlertDialog
