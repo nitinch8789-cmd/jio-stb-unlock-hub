@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var result: TextView
     private lateinit var installButton: Button
     private var apkUri: Uri? = null
+    private var backupUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,6 +70,7 @@ class MainActivity : Activity() {
         column.addView(button("इंस्टॉल किए गए ऐप देखें") { listApps() })
         column.addView(button("Jio / System Launcher खोजें") { findSystemLauncher() })
         column.addView(button("Jio Launcher की जानकारी निकालें") { inspectJioLauncher() })
+        column.addView(button("Jio Launcher APK का बैकअप निकालें") { exportJioLauncherApk() })
         column.addView(button("ऐप अनइंस्टॉल करें") { askUninstall() })
 
         result = TextView(this).apply {
@@ -156,6 +158,15 @@ class MainActivity : Activity() {
         "कनेक्शन सफल!\nमॉडल: " + model.allOutput.trim() + "\nAndroid: " + android.allOutput.trim()
     }
 
+    private fun exportJioLauncherApk() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/vnd.android.package-archive"
+            putExtra(Intent.EXTRA_TITLE, "Jio-Launcher-45.00.00.176-backup.apk")
+        }
+        startActivityForResult(intent, 42)
+    }
+
     private fun chooseApk() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -171,6 +182,34 @@ class MainActivity : Activity() {
             apkUri = data?.data
             installButton.isEnabled = apkUri != null
             result.text = if (apkUri != null) "APK चुनी गई: " + apkUri.toString() else "कोई APK नहीं चुनी गई।"
+        }
+        if (requestCode == 42 && resultCode == RESULT_OK) {
+            backupUri = data?.data
+            val destination = backupUri
+            if (destination == null) {
+                result.text = "बैकअप स्थान नहीं चुना गया।"
+            } else {
+                withAdb { adb ->
+                    val packageName = "com.iwedia.ui.rjio.launcher.reliance"
+                    val pathResult = adb.shell("pm path " + packageName)
+                    check(pathResult.exitCode == 0) { pathResult.allOutput }
+                    val remotePath = pathResult.allOutput.lineSequence().firstOrNull { it.startsWith("package:") }
+                        ?.removePrefix("package:")?.trim()
+                    require(!remotePath.isNullOrBlank()) { "Jio Launcher APK path नहीं मिला।" }
+                    val local = File(cacheDir, "Jio-Launcher-backup.apk")
+                    try {
+                        adb.pull(local, remotePath)
+                        require(local.length() > 0L) { "बैकअप फाइल खाली है।" }
+                        contentResolver.openOutputStream(destination, "w").use { output ->
+                            requireNotNull(output) { "चुनी गई जगह पर फाइल नहीं लिखी जा सकी।" }
+                            local.inputStream().use { input -> input.copyTo(output) }
+                        }
+                        "Jio Launcher APK का बैकअप सफल!\\nफाइल: Jio-Launcher-backup.apk\\nआकार: " + local.length() + " bytes"
+                    } finally {
+                        local.delete()
+                    }
+                }
+            }
         }
     }
 
