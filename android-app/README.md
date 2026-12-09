@@ -34,3 +34,5 @@ app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ADB protocol implementation: [Kadb](https://github.com/flyfishxu/Kadb).
+
+Build workflow maintenance: command-line SDK manager bootstrap added to support GitHub runners where `sdkmanager` is not in PATH.
