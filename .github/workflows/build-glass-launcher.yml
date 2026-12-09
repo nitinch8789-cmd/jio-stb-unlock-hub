@@ -15,13 +15,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK
         working-directory: glass-launcher
         run: |
-          gradle --version || true
-          chmod +x ../gradlew 2>/dev/null || true
           gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
