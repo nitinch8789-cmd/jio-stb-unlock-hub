@@ -77,7 +77,7 @@ class MainActivity : Activity() {
     private fun glassDrawable(): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = 22f
-        setColor(0x553B526B)
+        setColor(((prefs.getInt("opacity", 66).coerceIn(10, 90) * 255 / 100) shl 24) or 0x003B526B)
         setStroke(2, 0x88FFFFFF.toInt())
     }
 
@@ -176,7 +176,8 @@ class MainActivity : Activity() {
                     val seek = SeekBar(this).apply { max = 85; progress = prefs.getInt("opacity", 66) }
                     AlertDialog.Builder(this).setTitle("Glass transparency")
                         .setView(seek).setPositiveButton("Save") { _, _ ->
-                            prefs.edit().putInt("opacity", seek.progress).apply()
+                            prefs.edit().putInt("opacity", seek.progress.coerceIn(10, 90)).apply()
+                            loadApps()
                             Toast.makeText(this, "Setting saved", Toast.LENGTH_SHORT).show()
                         }.setNegativeButton("Cancel", null).show()
                 } else {
