@@ -46,8 +46,8 @@ class MainActivity : Activity() {
         }
         scroll.addView(column)
 
-        column.addView(label("Jio App Installer", 28f, Color.WHITE, true))
-        column.addView(label("Pixel फोन से Jio Box में APK इंस्टॉल करें", 14f, Color.LTGRAY, false))
+        column.addView(label("Jio Box Master", 28f, Color.WHITE, true))
+        column.addView(label("Pixel 8 से Jio Set-Top Box मैनेज करें", 14f, Color.LTGRAY, false))
 
         column.addView(label("Jio Box IP Address", 14f, Color.CYAN, false))
         ip = edit("10.229.242.126")
